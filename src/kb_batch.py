@@ -6,9 +6,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def target():
-    path = Path(os.environ.get("KB_BUILD", ROOT / "build/candidates/R8")).resolve()
+    path = Path(os.environ.get("KB_BUILD", ROOT / "build/candidates/R11-local")).resolve()
     if path == ROOT / "build":
-        raise ValueError("R6 is frozen. Select a separate KB_BUILD directory")
+        raise ValueError("The build directory contains source data. Choose a new subdirectory for KB_BUILD.")
     return path
 
 

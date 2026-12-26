@@ -320,7 +320,7 @@ def setup_render(scene):
     scene.render.film_transparent = False
     scene.render.use_motion_blur = False
     cy = scene.cycles
-    cy.device = "GPU"
+    cy.device = "CPU" if enable_gpu() == "CPU" else "GPU"
     cy.samples = 32
     cy.use_adaptive_sampling = True
     cy.adaptive_threshold = 0.04
@@ -380,19 +380,18 @@ def setup_compositor(scene):
 
 
 def enable_gpu():
+    """Only request a GPU when Cycles has enumerated an actual device."""
+    if os.environ.get("KB_DEVICE", "").upper() == "CPU":
+        return "CPU"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    try:
-        prefs.compute_device_type = "OPTIX"
-        prefs.get_devices()
-        for d in prefs.devices:
-            d.use = (d.type == "OPTIX")
-        return "OPTIX"
-    except Exception:
+    for backend in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
         try:
-            prefs.compute_device_type = "CUDA"
+            prefs.compute_device_type = backend
             prefs.get_devices()
-            for d in prefs.devices:
-                d.use = (d.type == "CUDA")
-            return "CUDA"
-        except Exception:
-            return "CPU"
+        except (TypeError, ValueError, RuntimeError):
+            continue
+        if any(device.type == backend for device in prefs.devices):
+            for device in prefs.devices:
+                device.use = device.type == backend
+            return backend
+    return "CPU"

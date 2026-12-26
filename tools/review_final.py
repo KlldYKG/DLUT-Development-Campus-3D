@@ -17,9 +17,10 @@ scene.render.resolution_x, scene.render.resolution_y = 1300, 800
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "JPEG"
 scene.render.image_settings.quality = 94
-scene.cycles.device = "GPU" if kb_stage.enable_gpu() != "CPU" else "CPU"
+backend = kb_stage.enable_gpu()
+scene.cycles.device = "CPU" if backend == "CPU" else "GPU"
 scene.cycles.use_denoising = True
-scene.cycles.denoiser = "OPTIX" if scene.cycles.device == "GPU" else "OPENIMAGEDENOISE"
+scene.cycles.denoiser = "OPTIX" if backend == "OPTIX" else "OPENIMAGEDENOISE"
 scene.cycles.samples = 8
 scene.cycles.adaptive_threshold = 0.05
 scene.cycles.max_bounces = 4

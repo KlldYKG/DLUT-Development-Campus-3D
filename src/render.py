@@ -54,11 +54,13 @@ def main():
     if Path(bpy.data.filepath).resolve() != base/"KB-Campus.blend":
         raise ValueError("Selected model does not match KB_BUILD")
     meta = kb.timeline(base)
+    dev = kb_stage.enable_gpu()
+    if dev != "OPTIX" and opt["denoiser"] == "OPTIX":
+        opt["denoiser"] = "OIDN"
     settings = {k:v for k,v in opt.items() if k not in {"out","shots","frames","step","max","skip-existing"}}
-    settings.update(blender=bpy.app.version_string, renderer=kb.digest(__file__))
+    settings.update(blender=bpy.app.version_string, renderer=kb.digest(__file__), device=dev)
     token = kb.batch(base,opt["out"],settings)
     scene = bpy.context.scene
-    dev = kb_stage.enable_gpu()
     scene.cycles.device = "GPU" if dev != "CPU" else "CPU"
     log("device", dev)
 

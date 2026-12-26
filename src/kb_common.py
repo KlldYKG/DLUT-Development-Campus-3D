@@ -432,6 +432,9 @@ _FONT_CANDIDATES = [
     r"C:/Windows/Fonts/msyhbd.ttc",
     r"C:/Windows/Fonts/simhei.ttf",
     r"C:/Windows/Fonts/msyh.ttc",
+    "/System/Library/Fonts/PingFang.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
 ]
 
 
@@ -439,15 +442,19 @@ def add_sign_text(col, name, text, loc, rot, size, mat, extrude=0.05,
                   align="CENTER", spacing=1.02, font_path=None):
     """Create extruded 3D text facing along local +Z rotated by rot, then convert
     the font curve to a mesh so the .blend no longer depends on a system font."""
-    fp = font_path or next((p for p in _FONT_CANDIDATES if _os.path.exists(p)), None)
-    if fp is None:
+    fp = font_path or _os.environ.get("KB_FONT")
+    if not fp:
+        fp = next((p for p in _FONT_CANDIDATES if _os.path.isfile(p)), None)
+    if not fp:
+        print(f"WARNING: omitted sign {name}. Set KB_FONT to a Chinese font file.")
         return None
+    try:
+        font = bpy.data.fonts.load(fp, check_existing=True)
+    except RuntimeError as error:
+        raise RuntimeError(f"Cannot load {fp} for {name}. Check KB_FONT.") from error
     cu = bpy.data.curves.new(name, "FONT")
     cu.body = text
-    try:
-        cu.font = bpy.data.fonts.load(fp, check_existing=True)
-    except Exception:
-        return None
+    cu.font = font
     cu.size = size
     cu.extrude = extrude
     cu.align_x = align

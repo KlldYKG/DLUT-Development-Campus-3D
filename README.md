@@ -26,7 +26,7 @@
 
 ## 直接打开
 
-下载上方的 **KB-Campus.blend**，用 Blender 4.5 LTS 打开。按小键盘 0 查看相机，拖动时间轴可切换 13 个镜头。场景使用 Cycles，设置为 1920 × 1080、30 fps，共 1,758 帧。天空图已打包，文字已转网格。仓库的 Code ZIP 放构建脚本，约 173.5 MB 的工程单独放在 Releases。
+下载上方的 **KB-Campus.blend**，用 Blender 4.5 LTS 打开。按小键盘 0 查看相机，拖动时间轴可切换 13 个镜头。场景使用 Cycles，设置为 1920 × 1080、30 fps，共 1,758 帧。天空图已打包，文字已转网格。工程约 173.5 MB。下载完成后，可用 [SHA-256 校验清单](https://github.com/KlldYKG/DLUT-Development-Campus-3D/releases/download/v11.0/SHA256SUMS.txt) 核对工程、MP4、镜头表和对比图。在 PowerShell 中运行 `Get-FileHash .\KB-Campus.blend` 即可查看工程摘要。
 
 ## R11 改了什么
 
@@ -40,12 +40,15 @@
 
 ## 从源码重建
 
-测试环境为 Windows、Blender 4.5.17 LTS 和 Python 3。只编辑发布的模型可直接使用上面的工程。重建需要将 blender 加到 PATH，安装 Pillow 和 NumPy，并联网获取地形瓦片。中文标识使用本机字体，其他系统请在 src/kb_common.py 中补充可用的中文字体路径。
+下载 [main 分支源码 ZIP](https://github.com/KlldYKG/DLUT-Development-Campus-3D/archive/refs/heads/main.zip)，解压后在含有 README.md 的目录打开 PowerShell。以下命令已在 Windows、Blender 4.5.17 LTS、Python 3.14 下测试。先确认 `blender --version` 和 `py --version` 能运行。
+
+首次运行会从 AWS 下载 28 张地形瓦片，存入 `ref/dem`。若下载中断，再次运行地形脚本即可使用已下载的瓦片。默认优先使用本机中文字体，缺少字体时会提示并跳过对应标牌。需要指定字体时，在构建前设置 `$env:KB_FONT` 为可用的中文字体文件绝对路径。更换字体会影响文字网格。
 
 ```powershell
-py -m pip install numpy pillow
-py tools/prepare_dem.py
-py -m unittest discover -s tests
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install numpy pillow
+.\.venv\Scripts\python.exe tools/prepare_dem.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests
 $env:KB_BUILD = "$PWD/build/candidates/R11-local"
 blender -b --factory-startup --python-exit-code 1 -P src/build_scene.py -- --out-dir "$env:KB_BUILD"
 blender -b "$env:KB_BUILD/KB-Campus.blend" --python-exit-code 1 -P src/validate.py
@@ -53,7 +56,15 @@ blender -b "$env:KB_BUILD/KB-Campus.blend" --python-exit-code 1 -P tools/check_a
 blender -b "$env:KB_BUILD/KB-Campus.blend" --python-exit-code 1 -P tools/ground_cover_scan.py -- "$env:KB_BUILD/ground-cover.json"
 ```
 
-每次重建选择新的输出目录。工程时间轴为 58.60 秒，成片另加 4 秒片尾。字幕、配乐和片尾在渲染完成后合成。生成动画时请使用同一次构建的全部帧。
+成功后在 `build/candidates/R11-local` 打开 `KB-Campus.blend`。检查 `validate.json` 中的 `errors` 应为空列表。可将 `mesh_hashes` 与[发布基线](docs/validate.json)的 326 个网格指纹比较。不同目录重建的工程文件可能包含不同的路径信息，完整文件校验值用于核对原始下载。
+
+如需快速试渲教学楼与球场，在同一 PowerShell 窗口运行以下命令。没有可用的 GPU 时脚本会回退至 CPU，也可提前设置 `$env:KB_DEVICE = "CPU"`。
+
+```powershell
+blender -b "$env:KB_BUILD/KB-Campus.blend" --python-exit-code 1 -P src/render.py -- --frames 1012 --samples 2 --scale 35 --out "$env:KB_BUILD/test-render"
+```
+
+重复构建时请为 `KB_BUILD` 选择新目录，避免覆盖先前的工程。工程时间轴为 58.60 秒，成片另加 4 秒片尾。字幕、配乐和片尾在渲染完成后合成。生成动画时请使用同一次构建的全部帧。
 
 ## 怎样继续改
 
