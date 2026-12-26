@@ -1,0 +1,56 @@
+{
+  "south": {
+    "samples": 80,
+    "max_step": 0.0059,
+    "blocks": [],
+    "surfaces": [
+      "篮球场 · 2026 加装围网",
+      "篮球场 · 三处入口与北梯",
+      "道路与步道"
+    ],
+    "issues": []
+  },
+  "middle": {
+    "samples": 80,
+    "max_step": 0.0094,
+    "blocks": [],
+    "surfaces": [
+      "篮球场 · 2026 加装围网",
+      "篮球场 · 三处入口与北梯",
+      "道路与步道"
+    ],
+    "issues": []
+  },
+  "north": {
+    "samples": 165,
+    "max_step": 0.173,
+    "blocks": [],
+    "surfaces": [
+      "篮球场 · 2026 加装围网",
+      "篮球场 · 三处入口与北梯",
+      "道路与步道"
+    ],
+    "issues": []
+  },
+  "east": {
+    "samples": 64,
+    "max_step": 0.0,
+    "blocks": [],
+    "surfaces": [
+      "学苑桥 · 白色拱桥与玻璃雨棚",
+      "第六食堂 · 台地/坡道/停车/花池"
+    ],
+    "issues": []
+  },
+  "west": {
+    "samples": 149,
+    "max_step": 0.1564,
+    "blocks": [],
+    "surfaces": [
+      "学苑桥 · 白色拱桥与玻璃雨棚",
+      "学苑桥西 · 分流平台与边灯",
+      "道路与步道"
+    ],
+    "issues": []
+  }
+}
