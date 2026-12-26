@@ -2,7 +2,7 @@
 
 用 Blender 和 Python 搭建的一座校园。可以在学苑桥上往西看两座湖，也可以沿教学楼前的路走到球场，或者把镜头拉到憩苑，看看宿舍之间的小路和花园。
 
-[下载 R11 可编辑工程](https://github.com/KlldYKG/DLUT-Development-Campus-3D/releases/download/v11.0/KB-Campus.blend) · [查看更新和校验文件](https://github.com/KlldYKG/DLUT-Development-Campus-3D/releases/tag/v11.0) · [五组同机位对比](docs/comparison.jpg) · [参考项目分析与落实清单](docs/Comparison.md)
+[视频预览](#视频预览) · [下载 R11 可编辑工程](https://github.com/KlldYKG/DLUT-Development-Campus-3D/releases/download/v11.0/KB-Campus.blend) · [查看更新和校验文件](https://github.com/KlldYKG/DLUT-Development-Campus-3D/releases/tag/v11.0) · [五组同机位对比](docs/comparison.jpg) · [参考项目分析与落实清单](docs/Comparison.md)
 
 ![开发区校区鸟瞰](docs/campus.jpg)
 
@@ -13,6 +13,16 @@
 如果你发现某条路实际走不通、哪栋楼的门开错了方向，或者想补充自己常走的一条小径，欢迎[提交 Issue](https://github.com/KlldYKG/DLUT-Development-Campus-3D/issues)。写明地点、朝向和大致时间就很有帮助。也欢迎提交修改，附上相同机位的前后截图，方便大家核对。
 
 这是个人制作的非官方校园模型。建筑高度、门窗、局部高差、植物和小路包含推定，场景适合浏览与创作。部分建筑只有外观。需要出行或工程尺寸时，请以学校指引及现场情况为准。
+
+## 视频预览
+
+[下载完整介绍片（MP4，1080p30，62.60 秒，约 108 MB）](https://github.com/KlldYKG/DLUT-Development-Campus-3D/releases/download/v11.0/KB-Campus_Intro.mp4)
+
+[![R11 校园介绍片静音预览，依次展示 13 个镜头和片尾](docs/R11-preview.webp)](https://github.com/KlldYKG/DLUT-Development-Campus-3D/releases/download/v11.0/KB-Campus_Intro.mp4)
+
+上方动图从每个镜头各选取一秒。完整版含中文字幕与配乐，点击预览图即可下载。
+
+配乐为 Kevin MacLeod 的《Carefree》（incompetech.com），采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。影片节选了原曲并调整响度和淡入淡出。
 
 ## 直接打开
 
@@ -43,7 +53,7 @@ blender -b "$env:KB_BUILD/KB-Campus.blend" --python-exit-code 1 -P tools/check_a
 blender -b "$env:KB_BUILD/KB-Campus.blend" --python-exit-code 1 -P tools/ground_cover_scan.py -- "$env:KB_BUILD/ground-cover.json"
 ```
 
-每次重建选择新的输出目录。默认场景与片头、配乐和片尾合成分开，R11 发布范围为模型、建模源码、镜头、预览和检查数据。生成动画时请使用同一次构建的全部帧。
+每次重建选择新的输出目录。工程时间轴为 58.60 秒，成片另加 4 秒片尾。字幕、配乐和片尾在渲染完成后合成。生成动画时请使用同一次构建的全部帧。
 
 ## 怎样继续改
 
