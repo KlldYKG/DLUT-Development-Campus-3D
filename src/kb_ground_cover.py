@@ -302,5 +302,46 @@ def repair():
             ground.data.vertices[vertex].co.z-=rise
         ground.data.update()
         touched.update(edits)
-    return {"adjusted_terrain_vertices":len(touched),"covers":clip_cover(),
+    return {"east_road":east_road(),"adjusted_terrain_vertices":len(touched),"covers":clip_cover(),
             "slab_edges":support_court_edges(ground)}
+
+def east_road(check_only=False):
+    """Compare the outlying east street with the coarse background terrain."""
+    terrain=bpy.data.objects["地形 · 大黑山与外围"]
+    obj=bpy.data.objects["道路与步道"]
+    road=mesh_bvh(obj,[p for p in obj.data.polygons if p.center.x>595 and
+                        any(k in obj.material_slots[p.material_index].name for k in ("沥青","人行道"))])
+    samples=[]
+    for y in range(-330,185):
+        for x in range(610,730):
+            hit=road.ray_cast(Vector((x,y,200)),DOWN)[0]
+            if hit is not None:
+                samples.append((x,y,hit.z))
+    if not samples:
+        raise ValueError("Missing east street")
+    if not check_only:
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(terrain.data)
+        edges={e for f in bm.faces if 515<f.calc_center_median().x<825 and
+               -435<f.calc_center_median().y<290 for e in f.edges}
+        bmesh.ops.subdivide_edges(bm,edges=list(edges),cuts=11,use_grid_fill=True)
+        bm.to_mesh(terrain.data)
+        bm.free()
+        terrain.data.update()
+    for _ in range(1 if check_only else 4):
+        bvh=mesh_bvh(terrain,terrain.data.polygons)
+        edits=defaultdict(float)
+        count=0
+        for x,y,z in samples:
+            p,_,idx,_=bvh.ray_cast(Vector((x,y,200)),DOWN)
+            if p is not None and p.z>z-.045:
+                count+=1
+                for v in terrain.data.polygons[idx].vertices:
+                    edits[v]=max(edits[v],p.z-z+.075)
+        if check_only or not count:
+            break
+        for v,dz in edits.items():
+            terrain.data.vertices[v].co.z-=dz
+        terrain.data.update()
+    return dict(samples=len(samples),covered=count)

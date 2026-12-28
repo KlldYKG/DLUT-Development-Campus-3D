@@ -10,9 +10,22 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def repair(col,mats):
     rules=json.loads((ROOT/'config/clearance_repairs.json').read_text(encoding='utf8'))
+    # Rebind randomized plant variants to the reviewed planting sites.
+    roots=[(o.name,t["root"]) for o in bpy.data.objects if "tree_records" in o for t in json.loads(o["tree_records"])]
+    for q in rules[:]:
+        if not q["object"].startswith("植被"):
+            continue
+        shrub="shrub" in q["object"]
+        matches=[(n,r) for n,r in roots if n.startswith("植被") and ("shrub" in n)==shrub
+                 and sum((a-b)**2 for a,b in zip(q["root"][:2],r[:2])) < (.41 if shrub else .01)**2]
+        if len(matches)==1:
+            q["object"],q["root"]=matches[0]
+        elif not matches and q["reason"][0][0]=="building":
+            print("Vacated planting site",q["root"])
+            rules.remove(q)
     from kb_dorm_facades import seven_point
     from kb_common import dist_point_seg
-    start, end = seven_point(.4), seven_point(15.45)
+    start, end = seven_point(.4), seven_point(13.24)
     existing={(rule["object"],*rule["root"]) for rule in rules}
     for plant in bpy.data.objects:
         if "tree_records" not in plant:
@@ -21,7 +34,9 @@ def repair(col,mats):
             x,y,z=entry["root"]
             if (plant.name,x,y,z) in existing:
                 continue
-            if dist_point_seg(x,y,*start,*end) < 2.25:
+            if ((x-373)/29)**2+((y+44)/23)**2<1 or (338<x<353 and -55<y<-33):
+                rules.append(dict(object=plant.name,root=[x,y,z],action="remove",reason="R11.1 west portico and hall"))
+            elif dist_point_seg(x,y,*start,*end) < 2.25:
                 rules.append(dict(object=plant.name,root=[x,y,z],action="remove",
                                   reason="七舍门厅至南侧既有通道的连接带"))
     logs=[];mb=MeshBuilder('明确树池')
@@ -33,10 +48,10 @@ def repair(col,mats):
         if 'tree_records' not in o:continue
         records=json.loads(o['tree_records']);removed=[];kept=[]
         for r in records:
-            rule=next((q for q in rules if q['object']==o.name and sum((a-b)**2 for a,b in zip(q['root'],r['root']))<.0001),None)
+            rule=next((q for q in rules if q['object']==o.name and sum((a-b)**2 for a,b in zip(q['root'][:2],r['root'][:2]))<.0001),None)
             if rule is None:
                 kept.append(r);continue
-            logs.append(dict(rule,found=True))
+            logs.append(dict(rule,root=r["root"],found=True))
             if rule['action']=='remove':
                 removed.extend(range(*r['face']));continue
             kept.append(r)
@@ -62,6 +77,7 @@ def repair(col,mats):
             for r in kept:r['face']=[i-bisect.bisect_left(removed,i) for i in r['face']]
         o['tree_records']=json.dumps(kept)
     if len(logs)!=len(rules):
+        print("missing", [q["root"] for q in rules if not any(t["root"][:2]==q["root"][:2] for t in logs)])
         raise ValueError(f'Reviewed tree decisions no longer match model: {len(logs)}/{len(rules)}')
     mb.build(col,name='树池 · 通行带避让')
     return logs

@@ -12,7 +12,7 @@
   },
   "middle": {
     "samples": 80,
-    "max_step": 0.0094,
+    "max_step": 0.0083,
     "blocks": [],
     "surfaces": [
       "篮球场 · 2026 加装围网",
@@ -23,7 +23,7 @@
   },
   "north": {
     "samples": 165,
-    "max_step": 0.173,
+    "max_step": 0.1689,
     "blocks": [],
     "surfaces": [
       "篮球场 · 2026 加装围网",

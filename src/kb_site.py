@@ -721,7 +721,8 @@ def _prep_road_line(r):
     if not raw or len(raw) < 2:
         return None
     raw,_ = split_route(rid,raw)
-    if not any(-560 < q[0] < 600 and -600 < q[1] < 700 for q in raw):
+    from kb_reference13 import NE
+    if rid not in NE and not any(-560 < q[0] < 600 and -600 < q[1] < 700 for q in raw):
         return None
     return raw
 
@@ -1261,10 +1262,15 @@ def build_roads(geo, terrain, col, mats):
             for a,b in zip(mid,mid[1:]):
                 obst.append((*a,*b,width/2+0.25))
 
+    # Close inside corner seams at measured pavement gaps.
+    for x,y in [(176.53,121.19),(536,121),(380.05,121.47),(365.36,-229.92),
+                (380.89,-478.23),(416.59,-464.35),(392.95,-404.52),(351.67,-487.75),(369.13,-483.65)]:
+        ring=[(x+3.24*math.cos(i*math.pi/16),y+3.24*math.sin(i*math.pi/16)) for i in range(32)]
+        _poly_fill_ground(mb,ring,zm,.209,mats["asphalt"])
     # Main mall, station zero at the internal ring road, positive north.
     def station(t):
         return (40.8+0.245*t, -228.3+0.9695*t)
-    for start,end in [(-78,-3.25),(3.25,175)]:
+    for start,end in [(-78,-71),(-52,-3.25),(3.25,175)]:
         line = [station(start),station(end)]
         surface(line,21,'plaza_cream',0.177)
         for side in (-1,1):
@@ -1274,7 +1280,8 @@ def build_roads(geo, terrain, col, mats):
             if start+1<t<end-1:
                 surface([station(t),station(t+0.10)],21,'granite',0.187)
     # Image-visible square planting beds, leave lateral routes open.
-    for t in (-61,-42,-21,11,32,51,77,101,120,145,160):
+    surface([station(-71),station(-52)],6.0,"plaza_cream",.177,7.5)
+    for t in (-42,-21,11,32,51,77,101,120,145,160):
         surface([station(t-3.9),station(t+3.9)],6.6,'granite',0.21)
         surface([station(t-3.4),station(t+3.4)],5.6,'lawn_dark',0.232)
 
@@ -1296,7 +1303,11 @@ def build_roads(geo, terrain, col, mats):
     # The short interpolation follows endpoint geometry in the current model.
     surface([(296.83,-362.95),(295.55,-360.45),(293.65,-357.35),
              (291.68,-354.91)],2.8,"path_sand",0.15)
+    from kb_reference13 import court
+    court(mb,zm,mats)
     for p in geo["paths"] + geo["steps"]:
+        if p["id"]==1381503841:
+            continue
         hw = p["highway"]
         if p["name"] == "学苑桥" or p["id"] in LAKE_PATHS_REBUILT:
             continue

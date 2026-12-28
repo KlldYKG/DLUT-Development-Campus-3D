@@ -62,7 +62,7 @@ def seven_entry(mesh,mats,terrain,base):
     # Account for the uphill approach when setting the lower landing.
     threshold=max(base+.30,terrain.h(*door)+.38,
                   max(terrain.h(*seven_point(offset))+.13 for offset in (0.6,1.2,1.8,2.1)))
-    end=15.45
+    end=13.24  # stop just inside the near edge of the 2.4 m walk
     x,y=seven_point(end)
     hit,*_=path.ray_cast(Vector((x,y,150)),Vector((0,0,-1)),150)
     if hit is None:

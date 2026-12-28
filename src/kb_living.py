@@ -54,7 +54,7 @@ GROVE_TREES = [("pine", 472.0, 68.0, 1.00), ("pine", 486.0, 72.0, 0.94),
 # 中心花园（按 Bing z19 影像读取，较 OSM park 多边形偏北约 4 m；CCW）
 GARDEN_RING = [(410.5, 42.0), (445.0, 37.5), (453.0, 79.5), (418.5, 81.0)]
 # 4 舍北立面外的既有通行带。2026 年修缮报道明确为花岗岩。
-DORM4_FORECOURT = [(371.0, 34.7), (419.5, 20.0), (421.8, 27.1), (373.5, 42.0)]
+DORM4_FORECOURT = [(396, 28), (420, 20.5), (421, 26), (398, 33)]
 GARDEN_GREEN_TREES = [("juniper", 420.0, 77.0, 0.56), ("spruce", 437.0, 78.0, 0.52),
                       ("juniper", 417.5, 52.5, 0.55), ("spruce", 428.5, 51.5, 0.50),
                       ("juniper", 440.5, 53.0, 0.54), ("spruce", 444.0, 73.0, 0.50)]
@@ -395,3 +395,18 @@ def build_living_area(terrain, col, mats, geo):
     ob = mb.build(col, name="憩苑 · 柏油路网与停车")
     print("[living] cars %d, trees %d, lamps-near %d" % (ci, n_trees, len(lamps)))
     return ob
+
+
+def fit_living_routes(geo):
+    # Keep shared junctions fixed. Move bends outside walls and sidewalk envelopes.
+    roads = {r['id']: r['line'] for r in geo['roads']}
+    roads[1381473262][1:3] = [[535, 91], [536, 121]]
+    roads[1381503845][1:3] = [
+        [429, -88], [431, -74], [433, -58], [439.57, -34.18], [458, -17], [472, -9]]
+    # Neighbourhood east of the dorms: retain the north and south junctions.
+    roads[1076344081][9:12] = [
+        [654, 102], [664, 34.66], [679, -79.55], [714, -254.41]]
+    for b in geo['buildings']:
+        if b['id'] == 1384300771:
+            b['ring'] = [[x-21,y] for x,y in b['ring']]
+            b['center'][0] -= 21

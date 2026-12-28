@@ -299,7 +299,7 @@ def generic_building(col, mats, key, ring, base_z, floors, fh, wall, trim, roof,
         ro = offset_ring_normal(r, roof_overhang)
         ro = [r[i] if i in joined_vertices else point for i,point in enumerate(ro)]
         zr = top_p + 0.06
-        _ov_mat = roof if roof is mats["roof_grey_dark"] else mats["roof_white"]
+        _ov_mat = roof if roof in (mats["roof_grey_dark"],mats["roof_red"]) else mats["roof_white"]
         roof_surface(ro,zr,_ov_mat,thickness=.34)
         # fascia white edge
         for i in range(n):
@@ -377,7 +377,7 @@ def generic_building(col, mats, key, ring, base_z, floors, fh, wall, trim, roof,
                     mb.box((a[0] + b[0]) / 2 + nx * dep, (a[1] + b[1]) / 2 + ny * dep, zf + 0.05, 0.10, 0.10, 0.78, trim)
 
     # entrance (south-most suitable edge)
-    projection = {"309375777":0.42,"1422474849":0.23}.get(str(key),.62 if dorm_role else 1.0)
+    projection = {"309375780":0.22,"309375777":0.42,"1422474849":0.23}.get(str(key),.62 if dorm_role else 1.0)
     if entrance:
         best = None
         for i in range(n):
@@ -394,6 +394,9 @@ def generic_building(col, mats, key, ring, base_z, floors, fh, wall, trim, roof,
             _, my, mx, p, q, nx, ny, ux, uy, L = best
             ng = min(5.8 if dorm_role else 11.0, L * 0.38)
             ch = 3.2 if floors > 1 else 2.7
+            # North door on the uphill side faces Q06 at the upper landing.
+            if str(key) == "309375780":
+                base_z = 54.48
             # canopy slab
             zc = base_z + ch
             mb.add([(mx - ux * ng / 2, my - uy * ng / 2, zc), (mx + ux * ng / 2, my + uy * ng / 2, zc),
@@ -822,12 +825,11 @@ def build_gym(terrain, geo, mats, col):
 # ===========================================================================
 def build_culture_center(terrain, geo, mats, col):
     zm = terrain.h
-    cx, cy = 354.0, -36.0
+    # Fit between the sloping west road, north branch and seventh dorm podium.
+    cx, cy = 373.0, -44.0
     base_z = zm(cx, cy) + 0.25
-    # (OSM outlines of 文化中心 and 第七公寓 overlap; centre shifted ~25 m NW
-    #  so both documented volumes read cleanly, see docs/REFERENCES.md)
     mb = MeshBuilder("学生文化中心")
-    ax, ay, N = 31.0, 24.5, 56
+    ax, ay, N = 21.0, 16.0, 56
     plinth_ring = ellipse_ring(cx, cy, ax + 6.0, ay + 5.0, N)
     plinth(mb, plinth_ring, base_z - 0.25, mats["paving_warm"], mats["wall_stone"], off=0, thick=0.25)
     floors, fh = 3, 4.95
@@ -883,16 +885,25 @@ def build_culture_center(terrain, geo, mats, col):
     for y in (cy-2.65,cy+3.65):
         glazed_entry(mb,mats,(cx-ax-.36,y),(0,-1),(-1,0),base_z,4.9,3.25,.10)
     # west entrance portico + red sign
-    ex = cx - ax - 5.4
+    ex = cx - ax - 3.2
     mb.box(ex, cy + 0.5, base_z + 4.6, 10.5, 20.0, 0.5, mats["frame_white"])
     mb.box(ex - 0.2, cy + 0.5, base_z + 4.22, 10.2, 18.6, 0.18, mats["metallic_white"])
     mb.box(cx - ax - 0.1, cy + 0.5, base_z, 0.5, 14.0, 4.0, mats["glass_dark"])
     for dyy in (-8.5, 8.5):
-        for dxx in (-9.0, -2.0):
+        for dxx in (-4.6, 3.8):
             mb.box(ex + dxx, cy + 0.5 + dyy, base_z - 0.2, 0.5, 0.5, 4.9, mats["frame_white"])
     mb.box(ex - 4.6, cy + 0.5, base_z + 4.74, 0.28, 12.2, 0.85, mats["sign_red"])
-    for k in range(5):
+    for k in range(4):
         mb.box(ex - 2.6 - k * 0.9, cy + 0.5, base_z - 0.2 - k * 0.02, 0.95, 15.0, 0.28, mats["granite_light"])
+    # Connect the actual door to the brick walk on the east side of the road.
+    for i in range(20):
+        def landing(t, y):
+            x0 = 345.05 + (y + 3.79) * 25.29 / 90.5 + 4.6
+            x = x0 + t * (ex - 5.3 - x0)
+            return (x,y,(1-t)*(zm(x0,y)+.29)+t*(base_z+.015))
+        a, b = i/20, (i+1)/20
+        mb.quad(landing(a,cy-5),landing(b,cy-5),landing(b,cy+6),landing(a,cy+6),mats["granite_light"])
+    mb.box(347.8,cy+.5,base_z-.35,9,15,.37,mats["granite_light"])
     ob = mb.build(col, name="学生文化中心 · 圆形玻璃鼓楼")
     add_sign_text(col, "学生文化中心 · 铭牌", "学生文化中心", (ex - 4.78, cy + 0.5, base_z + 5.12),
                   (math.pi / 2, 0, -math.pi / 2), 0.72, mats["sign_text"], extrude=0.07, spacing=1.04)
@@ -1368,7 +1379,7 @@ def build_all(geo, terrain, col, mats):
         r = _ccw(ring)
         if kw.pop("do_plinth", True):
             mb = MeshBuilder("plinth")
-            plinth(mb, r, base_z, mats["paving_warm"], mats["wall_stone"], off=kw.get("plinth_off", 1.8), thick=0.22)
+            plinth(mb, r, base_z, mats["paving_warm"], mats["wall_stone"], off=kw.get("plinth_off", .42 if bid in (309375777,309375780,309375781) else 1.8), thick=0.22)
             objs.append(mb.build(col, name=(CAMPUS_NAMED.get(bid, "建筑") + " · 台基")))
         ob = generic_building(col, mats, f"{bid}", ring, base_z, floors, fh, wall, trim, roof,
                               glass=kw.pop("glass", None), bay=kw.pop("bay", 3.6), style=kw.pop("style", "punched"),
@@ -1442,6 +1453,10 @@ def build_all(geo, terrain, col, mats):
             floors, fh = 3, 3.25
         if outer and floors > 6:
             floors = 6
+        if bid < 0 and -1400 < bid <= -1300:
+            objs += add_generic(bid,3,3.2,mats["wall_warm"],mats["trim_white"],mats["roof_red"],
+                                bay=3.4,roof_overhang=.4,entrance=False,do_plinth=False,name="东北住宅")
+            continue
         if outer:
             # surrounding city: warm residential slabs with punched windows/balconies
             wall = rng.choice([mats["wall_warm"], mats["wall_cream"], mats["wall_panel_warm"], mats["wall_beige_plain"]])

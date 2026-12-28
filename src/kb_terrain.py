@@ -202,7 +202,7 @@ class Terrain:
         # R6：南界由 −640 延到 −960（S13 尾声航拍机位在 y≈−820…−938 向南俯瞰，
         # 原近景网格在南缘收口，近/远景 14 m 落差在画面底部形成一条横贯黑带）；
         # 北/东/西界不变。新增带内无整平/台地处理，高程与旧 dem_at 细网格一致。
-        self.nx0, self.nx1, self.nstep = -640.0, 640.0, 8.0
+        self.nx0, self.nx1, self.nstep = -640.0, 832.0, 8.0
         self.ny0, self.ny1 = -960.0, 800.0
         xs = np.arange(self.nx0, self.nx1 + 0.1, self.nstep, dtype=np.float32)
         ys = np.arange(self.ny0, self.ny1 + 0.1, self.nstep, dtype=np.float32)

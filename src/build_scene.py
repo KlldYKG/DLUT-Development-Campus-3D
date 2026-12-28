@@ -53,6 +53,11 @@ def main():
     scene = bpy.context.scene
     scene.name = "开发区校区 · 影片场景"
     geo = json.load(open(os.path.join(ROOT, "build", "geo.json"), encoding="utf-8"))
+    kb_living.fit_living_routes(geo)
+    import kb_campus_fit
+    kb_campus_fit.fit(geo)
+    import kb_reference13
+    kb_reference13.fit(geo)
     terrain = kb_terrain.Terrain(geo)
     log("terrain ready; centre %.1f m" % terrain.h(0, 0))
 
@@ -139,6 +144,9 @@ def main():
     with open(os.path.join(output_dir, "garden_hill_review.json"), "w", encoding="utf8") as f:
         json.dump(garden_hill, f, ensure_ascii=False, indent=2)
 
+    shifts=kb_campus_fit.trees(terrain,geo)
+    with open(os.path.join(output_dir,"tree_moves.json"),"w",encoding="utf8") as f:
+        json.dump(shifts,f,ensure_ascii=False)
     import kb_ground_cover
     ground_cover = kb_ground_cover.repair()
     with open(os.path.join(output_dir, "ground_cover_repairs.json"), "w", encoding="utf8") as f:
@@ -146,6 +154,24 @@ def main():
 
     import kb_final_access
     kb_final_access.finish(geo, terrain, cols, mats)
+    kb_campus_fit.finish()
+    kb_reference13.finish(cols,mats)
+    import kb_reference14
+    kb_reference14.finish()
+    import kb_living15
+    kb_living15.finish()
+    import kb_living16
+    kb_living16.finish()
+    import kb_living17
+    kb_living17.finish()
+    import kb_living18
+    kb_living18.finish()
+    import kb_living19
+    kb_living19.finish()
+    import kb_living20
+    kb_living20.finish()
+    import kb_living21
+    kb_living21.finish()
 
     # ---- sky / lighting / render / compositor ----
     kb_stage.setup_world(scene, strength=0.80)
